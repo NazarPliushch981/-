@@ -1,0 +1,100 @@
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <string>
+#include <ctime>
+#include <cstdlib>
+#include <windows.h>
+using namespace std;
+
+// Клас гри 
+class Game {
+public:
+    string word;                // Загадане слово
+    string opened;              // Відкрите слово 
+    vector<char> bad;           // Неправильні літери
+    int tries;                  // Спроби
+    time_t start;               // Час гри
+
+    Game(string w) {            // Конструктор
+        word = w;               // Загадане слово
+        opened = "";           
+        for (size_t i = 0; i < word.size(); i++) opened += "_"; 
+        tries = 0;          
+        start = time(0);     
+    }
+
+    bool guess(char c) {        // Метод для вгадування букви
+        bool ok = false;
+        for (int i = 0; i < word.size(); i++) { 
+            if (word[i] == c) {  
+                opened[i] = c;  
+                ok = true; 
+            }
+        }
+        if (!ok) {           
+            bad.push_back(c); 
+            tries++;             // Збільшуємо спроби
+        }
+        return ok;          
+    }
+
+    void show() {                // Метод для показу стану гри
+        cout << "Word: " << opened << endl;  
+        cout << "Attems: " << tries << "/6" << endl; // Кількість спроб
+        cout << "False letters: ";    
+        for (char c : bad) cout << c << " "; 
+        cout << endl;
+    }
+
+    void stats() {               // Метод для статистики
+        time_t end = time(0); 
+        int sec = (int)difftime(end, start); 
+        cout << "Stats of game:" << endl;
+        cout << "Word was: " << word << endl;
+        cout << "Attems: " << tries << endl; 
+        cout << "Time: " << sec << " seconds" << endl; 
+        cout << "Entering letters: ";  
+        for (char c : bad) cout << c << " ";
+        cout << endl;
+    }
+};
+
+vector<string> loadWords(const string& filename) { // Функція для завантаження слів
+    vector<string> words;          
+    ifstream file(filename);     
+    string w;                                  
+    while (file >> w) words.push_back(w);          
+    return words;                                 
+}
+
+int main() {
+    SetConsoleCP(1251);
+    SetConsoleOutputCP(1251);
+
+    srand((unsigned)time(0));                       // Ініціалізація генератора випадкових чисел
+    vector<string> words = loadWords("words.txt");  // слова з файлу
+    if (words.empty()) {                            
+        cout << "words.txt порожній" << endl;     
+        return 0;                                  
+    }
+
+    string secret = words[rand() % words.size()];   // Випадкове слово
+    Game g(secret);                                 
+
+    cout << "Game: Шибениця" << endl;               
+
+    while (g.opened != g.word && g.tries < 6) {     // Поки гра не завершена
+        g.show();                                   
+        char c;                                     
+        cout << "Enter letter: ";                   
+        cin >> c;                                   
+        g.guess(c);                                 // Перевірка літери
+    }
+
+    if (g.opened == g.word) cout << "YOU WIN!" << endl; // Програш
+    else                   cout << "YOU WIN!" << endl; // Виграш
+
+    g.stats();                                     // Cтатистика
+    return 0;                                      
+}
